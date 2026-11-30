@@ -40,7 +40,7 @@ Strict SHA-512 verification by default · No `sudo` · Passwords never on the co
 </td>
 <td width="33%" valign="top">
 ⚓ <b>Helm 3 and Helm 4</b><br><br>
-The checksum table covers Helm 3.0.0 through 4.3.0, and CI runs the publishing commands under Helm 3.22.0 and Helm 4. <code>plain_http</code> handles Helm 4's stricter registry rules. See <a href="#-helm-versions">Helm Versions</a>.
+The checksum table covers Helm 3.0.0 through 4.3.2, and CI runs the publishing commands under Helm 3.22.1 and Helm 4. <code>plain_http</code> handles Helm 4's stricter registry rules. See <a href="#-helm-versions">Helm Versions</a>.
 </td>
 <td width="33%" valign="top">
 🌐 <b>OCI registries or plain HTTPS</b><br><br>
@@ -106,7 +106,7 @@ Install Helm, package your chart, push it. On CircleCI, add the orb to `.circlec
 version: 2.1
 
 orbs:
-  helm: juburr/helm-orb@1.1.2
+  helm: juburr/helm-orb@1.1.3
 
 jobs:
   publish_chart:
@@ -115,7 +115,7 @@ jobs:
     steps:
       - checkout
       - helm/install:
-          version: "4.3.0"
+          version: "4.3.2"
       - helm/package:
           chart_dir: charts/myservice
           chart_version: 1.0.0
@@ -151,26 +151,26 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v7
-      - uses: juburr/helm-orb/actions/install@v1.1.2
+      - uses: juburr/helm-orb/actions/install@v1.1.3
         with:
-          version: "4.3.0"
-      - uses: juburr/helm-orb/actions/package@v1.1.2
+          version: "4.3.2"
+      - uses: juburr/helm-orb/actions/package@v1.1.3
         with:
           chart_dir: charts/myservice
           chart_version: 1.0.0
           app_version: 2.4.1
       # Reads the credentials from the variables set in this step's env.
-      - uses: juburr/helm-orb/actions/registry_login@v1.1.2
+      - uses: juburr/helm-orb/actions/registry_login@v1.1.3
         env:
           REGISTRY_USERNAME: ${{ github.actor }}
           REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         with:
           registry: ghcr.io
-      - uses: juburr/helm-orb/actions/push@v1.1.2
+      - uses: juburr/helm-orb/actions/push@v1.1.3
         with:
           chart: ${{ env.HELM_PACKAGE }}
           remote: oci://ghcr.io/my-org/helm-charts
-      - uses: juburr/helm-orb/actions/registry_logout@v1.1.2
+      - uses: juburr/helm-orb/actions/registry_logout@v1.1.3
         with:
           registry: ghcr.io
 ```
@@ -195,7 +195,7 @@ Swap in your chart directory, versions and registry, put `REGISTRY_USERNAME` and
 steps:
   - checkout
   - helm/install:
-      version: "4.3.0"
+      version: "4.3.2"
   - helm/package:
       chart_dir: charts/myservice
       chart_version: 1.0.0
@@ -222,7 +222,7 @@ jobs:
     steps:
       - checkout
       - helm/install:
-          version: "4.3.0"
+          version: "4.3.2"
       - helm/package:
           chart_dir: charts/myservice
           chart_version: 1.0.0
@@ -240,7 +240,7 @@ jobs:
       - attach_workspace:
           at: /home/circleci
       - helm/install:
-          version: "4.3.0"
+          version: "4.3.2"
       - helm/locate_chart:
           search_dir: /home/circleci/charts
           chart_name: myservice
@@ -282,7 +282,7 @@ steps:
       registry: registry.internal:5000
 ```
 
-CI runs these steps against a local `registry:2` service container under Helm 3.22.0 and the default Helm 4 release. `plain_http` needs Helm 3.18.0 or later on `registry_login`, and 3.13.0 or later on `push`.
+CI runs these steps against a local `registry:2` service container under Helm 3.22.1 and the default Helm 4 release. `plain_http` needs Helm 3.18.0 or later on `registry_login`, and 3.13.0 or later on `push`.
 
 ## 🔢 Helm Versions
 
@@ -290,17 +290,17 @@ v0.7.0 of this orb changed the default Helm `version` from 3.18.6 to 4.3.0 (Helm
 
 ```yaml
 orbs:
-  helm: juburr/helm-orb@1.1.2
+  helm: juburr/helm-orb@1.1.3
 jobs:
   publish-chart:
     docker:
       - image: cimg/base:current-22.04
     steps:
       - helm/install:
-          version: "3.22.0" # or "4.3.0"
+          version: "3.22.1" # or "4.3.2"
 ```
 
-Both major versions are tested in this orb's CI: `install`, `package`, `locate_chart`, `registry_login`, `push` and `registry_logout` run against Helm 3.22.0 and the default Helm 4 release. Differences between Helm 3 and Helm 4 that affect this orb:
+Both major versions are tested in this orb's CI: `install`, `package`, `locate_chart`, `registry_login`, `push` and `registry_logout` run against Helm 3.22.1 and the default Helm 4 release. Differences between Helm 3 and Helm 4 that affect this orb:
 
 - `registry_login`: Helm 4 accepts a hostname only (for example `ghcr.io`, not `https://ghcr.io`), and it no longer falls back to plain HTTP. Set `plain_http: true` for registries without TLS (available from orb v1.0.0).
 - `push`: Helm 3 and Helm 4 both need `plain_http: true` to push to a registry without TLS.
@@ -315,7 +315,7 @@ Installs Helm for Linux on amd64 or arm64, matching the executor's CPU. In the d
 
 | Parameter | Default | Description |
 | --- | --- | --- |
-| `version` | `4.3.0` | Helm release to install; a leading `v` is ignored. Pin it so Helm only changes when you decide to. Values that aren't a release version, such as `latest`, are rejected. |
+| `version` | `4.3.2` | Helm release to install; a leading `v` is ignored. Pin it so Helm only changes when you decide to. Values that aren't a release version, such as `latest`, are rejected. |
 | `install_path` | `$HOME/bin` | Absolute path of the directory to install into, writable without root. Created if needed, and added to `PATH` for later steps when it isn't already on it. A leading `~/` is expanded. |
 | `verify_checksums` | `strict` | `strict`, `known_versions` or `false`. See [Checksum Verification](#-checksum-verification). |
 | `caching` | `true` | Cache the verified release between jobs, keyed by version, CPU architecture and home directory. A cached release is verified again before it is installed. |
@@ -401,14 +401,14 @@ Each of the orb's commands has a GitHub Action of the same name. The actions run
 
 The [Quick Start](#-quick-start) shows a complete workflow, and the [Recipes](#-recipes) use the same inputs. How the actions differ from the orb's commands:
 
-- **Versions.** An action is referenced by the repository's release tag, such as `v1.1.2`, the same tag the orb is published from. There is no moving major tag such as `v1` yet. For the strongest pinning, use the tag's commit SHA: `juburr/helm-orb/actions/push@<sha> # v1.1.1`.
+- **Versions.** An action is referenced by the repository's release tag, such as `v1.1.3`, the same tag the orb is published from. There is no moving major tag such as `v1` yet. For the strongest pinning, use the tag's commit SHA: `juburr/helm-orb/actions/push@<sha> # v1.1.1`.
 - **Credentials.** `registry_login` and `upload` take the *names* of environment variables, as the commands do. Set those variables in the `env` of the step that uses the action, from secrets, as the Quick Start does. The values reach Helm and curl on stdin, never on a command line.
 - **Environment variables.** The orb expands `$NAME` in its string parameters with the CircleCI CLI, which GitHub's runners don't have, so the actions take values as they are. Use GitHub's expressions instead, such as `chart_version: ${{ github.ref_name }}`. A leading `~` in `install_path` is still the home directory.
 - **The packaged chart's path.** `package` and `locate_chart` set `HELM_PACKAGE`, or the variable `package_env_var` names, for later steps through `GITHUB_ENV`. Read it as `${{ env.HELM_PACKAGE }}` in an input, or `${HELM_PACKAGE}` in a `run` step.
 - **`plain_http`.** CircleCI checks the orb's booleans before any step runs. The actions' inputs are plain strings, which the scripts check before running Helm: `plain_http` takes `true` or `false`.
 - **Caching.** `caching` stores the verified release with [`actions/cache`](https://github.com/actions/cache), with the same key ingredients as the orb (Helm version, CPU architecture, home directory). The cache is restored before the install and saved right after it, and the release is verified again when restored. It counts toward the repository's GitHub Actions cache storage.
 - **`PATH`.** GitHub's Ubuntu runners include a Helm of their own. `install` adds `install_path` to the `PATH` of later steps through `GITHUB_PATH`, which puts it ahead of the runner's Helm, so later steps run the verified one.
-- **Runners.** CI installs on `ubuntu-24.04` and `ubuntu-24.04-arm`, and runs every action on `ubuntu-24.04` under Helm 3.22.0 and the default Helm 4 release, against a local registry that requires a login and a local HTTPS server.
+- **Runners.** CI installs on `ubuntu-24.04` and `ubuntu-24.04-arm`, and runs every action on `ubuntu-24.04` under Helm 3.22.1 and the default Helm 4 release, against a local registry that requires a login and a local HTTPS server.
 
 The actions are composite actions in [`actions/`](actions), next to the orb's source. Each passes its inputs to the orb's script as environment variables, and [`actions/run_script.sh`](actions/run_script.sh) gives the script what CircleCI would: a `BASH_ENV` file for the values it hands to later steps, which it then passes on through `GITHUB_PATH` and `GITHUB_ENV`.
 
@@ -475,7 +475,7 @@ The `install` command checks the `helm` binary from the downloaded release again
 | `known_versions` | ✅ Verified; install fails on mismatch | ⚠️ Installed **unverified**, with a warning |
 | `false` | ⚠️ Not verified | ⚠️ Installed **unverified** |
 
-The table covers Helm releases from 3.0.0 through 4.3.0, the default `version`. `src/scripts/install_hash.sh` checks each release archive against the SHA-256 checksum Helm publishes next to it on `get.helm.sh` before it prints the entry; [Contributing](#-contributing) covers releases with no published checksum. If you pin a Helm release newer than this orb, `strict` fails until the orb is upgraded. Upgrade the orb (or open a PR adding the checksum, generated with `src/scripts/install_hash.sh`) rather than opting out. `known_versions` and `false` remain available for cases where you accept running an unverified binary.
+The table covers Helm releases from 3.0.0 through 4.3.2, the default `version`. `src/scripts/install_hash.sh` checks each release archive against the SHA-256 checksum Helm publishes next to it on `get.helm.sh` before it prints the entry; [Contributing](#-contributing) covers releases with no published checksum. If you pin a Helm release newer than this orb, `strict` fails until the orb is upgraded. Upgrade the orb (or open a PR adding the checksum, generated with `src/scripts/install_hash.sh`) rather than opting out. `known_versions` and `false` remain available for cases where you accept running an unverified binary.
 
 > [!WARNING]
 > **Changed in v1.0.0:** the default was previously `known_versions`, which installed unlisted versions without verification. Pipelines that pin a Helm version newer than the orb's table now fail until they upgrade the orb or set `verify_checksums: known_versions` explicitly.

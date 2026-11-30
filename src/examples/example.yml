@@ -4,7 +4,7 @@ description: >
 usage:
   version: 2.1
   orbs:
-    helm: juburr/helm-orb@1.1.2
+    helm: juburr/helm-orb@1.1.3
   jobs:
     publish-chart:
       docker:
@@ -12,7 +12,7 @@ usage:
       steps:
         - checkout
         - helm/install:
-            version: "4.3.0"
+            version: "4.3.2"
         - helm/package:
             app_version: 4.1.2
             chart_dir: helm/myapplication

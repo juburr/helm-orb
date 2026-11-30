@@ -223,7 +223,7 @@ workflows:
           name: helm-conformance-test-<< matrix.helm_version >>
           matrix:
             parameters:
-              helm_version: ["3.22.0", "default"]
+              helm_version: ["3.22.1", "default"]
           filters: *filters
       - upload-test:
           filters: *filters
