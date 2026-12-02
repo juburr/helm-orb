@@ -30,9 +30,9 @@ parameters:
       verification and is not recommended.
   version:
     type: string
-    default: "4.3.0"
+    default: "4.3.2"
     description: >
-      Version of Helm to install, such as 4.3.0. A leading "v" is
+      Version of Helm to install, such as 4.3.2. A leading "v" is
       ignored, and environment variables are expanded.
 steps:
   - when:
